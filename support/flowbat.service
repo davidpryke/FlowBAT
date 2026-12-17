@@ -7,6 +7,9 @@ Description=FlowBAT web frontend for SiLK
 Documentation=https://github.com/chrissanders/FlowBAT
 After=network-online.target @AFTER@
 Wants=network-online.target @AFTER@
+# MongoDB in Docker may still be starting: keep retrying instead of giving up.
+# (A [Unit] setting; systemd ignores it under [Service].)
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -18,8 +21,6 @@ EnvironmentFile=/etc/flowbat/flowbat.env
 ExecStart=@NODE@ @PREFIX@/apps/server/dist/index.js
 Restart=on-failure
 RestartSec=5
-# MongoDB in Docker may still be starting: keep retrying instead of giving up.
-StartLimitIntervalSec=0
 # /var/lib/flowbat (downloads, cached .rwf files in local mode)
 StateDirectory=flowbat
 StateDirectoryMode=0750

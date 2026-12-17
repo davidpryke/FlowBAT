@@ -9,6 +9,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const PORT = Number(process.env.FLOWBAT_E2E_PORT ?? 3100);
 const MONGO = process.env.FLOWBAT_E2E_MONGO ?? "mongodb://127.0.0.1:27017/flowbat_b_e2e?replicaSet=rs0&directConnection=true";
+// Remote mode: test an already installed FlowBAT (e.g. https://flowbat-vm behind
+// flowbat_https.sh) instead of starting a local server. Its database must be empty
+// (fresh install). FLOWBAT_E2E_RESOLVE=host:ip maps the name without /etc/hosts.
+const REMOTE = process.env.FLOWBAT_E2E_BASE_URL;
+const RESOLVE = process.env.FLOWBAT_E2E_RESOLVE;
 
 export default defineConfig({
   testDir: here,
@@ -18,9 +23,15 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   reporter: [["list"]],
-  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure", acceptDownloads: true },
+  use: {
+    baseURL: REMOTE ?? `http://127.0.0.1:${PORT}`,
+    trace: "retain-on-failure",
+    acceptDownloads: true,
+    ignoreHTTPSErrors: Boolean(REMOTE), // self-signed certificate from flowbat_https.sh
+    ...(RESOLVE ? { launchOptions: { args: [`--host-resolver-rules=MAP ${RESOLVE.replace(":", " ")}`] } } : {}),
+  },
   outputDir: path.join(here, "test-results"),
-  webServer: {
+  webServer: REMOTE ? undefined : {
     command: `node ${path.join(here, "drop-db.mjs")} && node apps/server/dist/index.js`,
     cwd: root,
     url: `http://127.0.0.1:${PORT}/api/health`,
