@@ -2,8 +2,7 @@
 //  - paths come from buildPath(key, params)
 //  - cookies: credentials "same-origin" (the session cookie flowbat.sid is httpOnly)
 //  - CSRF: every non-GET request sends the token from GET /api/auth/csrf in x-csrf-token.
-//    A 403 on a mutating request re-fetches the token once and retries, because the
-//    server may rotate the CSRF secret when the session is regenerated (login, logout).
+//    The secret lives in its own cookie, so the token stays valid across login and logout.
 //  - non-2xx responses throw ApiError carrying the ApiErrorBody.
 
 import { CSRF_HEADER, buildPath } from "@flowbat/core/api";
@@ -43,7 +42,7 @@ export function configureApi(options: { fetch?: FetchLike; baseUrl?: string }): 
   csrfPromise = null;
 }
 
-/** Forget the CSRF token (after login/logout the server may issue a new secret). */
+/** Forget the CSRF token (tests). */
 export function resetCsrf(): void {
   csrfToken = null;
   csrfPromise = null;
@@ -122,12 +121,7 @@ export async function request<K extends EndpointKey>(key: K, options: RequestOpt
     }
     return fetchImpl(baseUrl + path, init);
   };
-  let res = await send();
-  if (res.status === 403 && method !== "GET") {
-    // Possibly a stale CSRF token: refresh it and retry once.
-    resetCsrf();
-    res = await send();
-  }
+  const res = await send();
   if (!res.ok) {
     const error = await toError(res);
     if (error.status === 401 && key !== "POST /api/auth/login") unauthorizedListeners.forEach((l) => l());

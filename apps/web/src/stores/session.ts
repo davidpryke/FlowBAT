@@ -6,7 +6,7 @@ import { defineStore } from "pinia";
 import { computed, ref, shallowRef } from "vue";
 import { hasRole } from "@flowbat/core";
 import type { LiveServerMessage, SetupAdmin, SetupStatus, UserDto } from "@flowbat/core/api";
-import { ApiError, ensureCsrf, onUnauthorized, request, resetCsrf } from "../api/client.js";
+import { ApiError, ensureCsrf, onUnauthorized, request } from "../api/client.js";
 import { LiveConnection } from "../api/live.js";
 import type { LiveOptions, LiveStatus } from "../api/live.js";
 import { useConfigStore } from "./config.js";
@@ -141,7 +141,6 @@ export const useSessionStore = defineStore("session", () => {
   }
 
   async function loggedIn(u: UserDto): Promise<void> {
-    resetCsrf();
     user.value = u;
     await refreshSetup();
     await startData();
@@ -177,7 +176,6 @@ export const useSessionStore = defineStore("session", () => {
     useTuplesStore().clear();
     useUsersStore().clear();
     useConfigStore().clear();
-    resetCsrf();
     try {
       await refreshSetup();
     } catch {

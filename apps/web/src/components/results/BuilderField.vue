@@ -1,4 +1,5 @@
 <script setup lang="ts">
+type SelectValue = string | string[] | null;
 // One builder row: label with help popover, the "<prop>Enabled" checkbox, and an
 // input / date / select editor for "<prop>". Optional edit/create links for set pickers.
 import { computed } from "vue";
@@ -61,7 +62,7 @@ const setId = computed(() => (typeof value.value === "string" ? value.value : ""
       />
       <EditorSelect
         v-else-if="kind === 'select' || kind === 'multi'"
-        :value="value as string | string[] | null"
+        :value="value as SelectValue"
         :options="options"
         :multiple="kind === 'multi'"
         :with-empty-option="kind === 'select'"
