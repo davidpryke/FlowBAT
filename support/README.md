@@ -10,7 +10,8 @@ which works as any user who can run Docker (it falls back to `sudo docker`).
 | `silk-build.sh` | Build and install SiLK (and, for sensors, libfixbuf and YAF) from source, the `/data` repository, the GeoIP country map and the systemd collection services. Replaces `silkonabox.sh`, `silkanalysisonly.sh` and `silkonaboxcentos6.sh`. |
 | `mongo-docker.sh` | Run MongoDB 8 in Docker for FlowBAT, and optionally restore an old FlowBAT `mongodump`. |
 | `flowbat_https.sh` | Put FlowBAT behind an nginx HTTPS reverse proxy. |
-| `install_flowbat_ubuntu.sh` | The FlowBAT installer. The legacy version is still here; Plans A and B replace it, and the new installer calls the scripts above. |
+| `install_flowbat_ubuntu.sh` | The FlowBAT 2 (Plan B) installer: optionally runs `silk-build.sh`, `mongo-docker.sh` and `flowbat_https.sh`, builds with `npm ci && npm run build`, installs the runtime to `/opt/flowbat`, writes `/etc/flowbat/flowbat.env` (generated `SESSION_SECRET`, kept on re-runs) and `/etc/flowbat/identity`, and installs `flowbat.service` from the `flowbat.service` template (`After=docker.service`). `--dry-run` prints every step; `--help` lists the options. |
+| `flowbat.service` | systemd unit template used by the installer (hardened: `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full`, `StateDirectory=flowbat`). |
 | `flowbatmigrate.txt` | Legacy migration notes. They are superseded by the "Migrating from an old FlowBAT" section below. |
 
 A typical single-box install looks like this:
@@ -18,7 +19,7 @@ A typical single-box install looks like this:
 ```sh
 sudo support/silk-build.sh --sensor --interface eth0   # or --analysis-only
 support/mongo-docker.sh                                # prints MONGO_URL / MONGO_OPLOG_URL
-sudo support/install_flowbat_ubuntu.sh                 # Plan A / Plan B installer
+sudo support/install_flowbat_ubuntu.sh [--https flowbat.example.org]   # Plan B installer (can also run the others)
 sudo support/flowbat_https.sh --server-name flowbat.example.org
 ```
 
