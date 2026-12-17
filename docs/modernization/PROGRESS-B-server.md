@@ -15,10 +15,8 @@ Done (typechecks, builds, not yet tested):
 - `test/parity/adapters/server.mjs` written (not yet run)
 
 ## Next steps (exact)
-1. `cd test/parity && npm ci` (coffeescript needed by verify.mjs), then from root:
-   `npm run build -w @flowbat/core && npm run build -w @flowbat/server && node test/parity/verify.mjs test/parity/adapters/server.mjs --allow test/parity/deviations/core.json --only exec-`
-2. Create `test/parity/deviations/server.json` = core.json + exec deviations (ssh quoting; exec-unsafe-config; exec-rwf-token-local-min;
-   exec-check-connection; exec-local-ipsets; exec-ssh-default-identity (stale tuple now rebuilt + rwfilter rerun)). Point root `parity` script at server adapter (build core+server first).
+1. DONE: parity 759 passed, 0 failed, 84 allowed, 0 skipped (`npm run parity` now uses the server adapter; `parity:core` kept). Needs `cd test/parity && npm ci` once.
+2. DONE: `test/parity/deviations/server.json` (core.json + 7 exec entries, each with a reason).
 3. Replace `apps/server/test/health.test.ts` (buildApp is now async and needs settings) with Vitest integration tests against
    `MONGO_URL=mongodb://127.0.0.1:27017/flowbat_b?...` (use per-file db names), real SiLK on /data: endpoints, ENDPOINTS coverage,
    Meteor-format login, ownership/admin, CSRF, setup, rwcut/rwstats/rwcount e2e, csv + rwf download, scheduler, websocket (ws pkg).
