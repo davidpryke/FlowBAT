@@ -5,5 +5,8 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
     environment: "node",
+    // Integration tests use the real flowbat-mongo container and real SiLK.
+    testTimeout: 30000,
+    hookTimeout: 30000,
   },
 });

@@ -17,7 +17,7 @@ Done (typechecks, builds, not yet tested):
 ## Next steps (exact)
 1. DONE: parity 759 passed, 0 failed, 84 allowed, 0 skipped (`npm run parity` now uses the server adapter; `parity:core` kept). Needs `cd test/parity && npm ci` once.
 2. DONE: `test/parity/deviations/server.json` (core.json + 7 exec entries, each with a reason).
-3. Replace `apps/server/test/health.test.ts` (buildApp is now async and needs settings) with Vitest integration tests against
+3. PARTIAL: `apps/server/test/helpers.ts` + `api.test.ts` (30 tests, all endpoints/auth/CSRF/setup/ownership/admin/rate-limit) PASS. TODO: `silk.test.ts` (rwcut/rwstats/rwcount e2e, ipset+tuple, csv, rwf download, scheduler real-time, websocket) and `services.test.ts` (exec concurrency, scheduler fake timers, cleanup).
    `MONGO_URL=mongodb://127.0.0.1:27017/flowbat_b?...` (use per-file db names), real SiLK on /data: endpoints, ENDPOINTS coverage,
    Meteor-format login, ownership/admin, CSRF, setup, rwcut/rwstats/rwcount e2e, csv + rwf download, scheduler, websocket (ws pkg).
 4. SSH container `flowbat-b-silk-ssh` from ubuntu:26.04 with support/silk-build.sh --analysis-only.
