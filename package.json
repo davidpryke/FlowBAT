@@ -16,10 +16,11 @@
     "build": "npm run build -w @flowbat/core && npm run build -w @flowbat/server -w @flowbat/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present && npm run parity",
-    "parity": "npm run build -w @flowbat/core && node test/parity/verify.mjs test/parity/adapters/core.mjs --allow test/parity/deviations/core.json --quiet",
+    "parity": "npm run build -w @flowbat/core && npm run build -w @flowbat/server && node test/parity/verify.mjs test/parity/adapters/server.mjs --allow test/parity/deviations/server.json --quiet",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "parity:core": "npm run build -w @flowbat/core && node test/parity/verify.mjs test/parity/adapters/core.mjs --allow test/parity/deviations/core.json --quiet"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

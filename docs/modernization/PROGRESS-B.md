@@ -9,9 +9,9 @@ Plan: `docs/modernization/PLAN.md`, sections B1–B5. API contract: `packages/co
 | B1 workspace skeleton | core agent | **done** (2026-12-17) |
 | B2 `packages/core` + parity | core agent | **done** (2026-12-17) |
 | API contract (`api.ts`, `API.md`) | core agent | **done** (2026-12-17) |
-| B3 `apps/server` | server agent | not started (placeholder `/api/health` only) |
+| B3 `apps/server` | server agent | **done** (2026-12-17), see `PROGRESS-B-server.md` |
 | B4 `apps/web` | web agent | not started (placeholder page only) |
-| B5 build and install, README, removal of the Meteor tree | last | not started |
+| B5 build and install, README, removal of the Meteor tree | last | server parts done (`support/install_flowbat_ubuntu.sh`, `support/flowbat.service`); README rewrite, Meteor tree removal and e2e smoke test remain |
 
 ### Checks at the end of stage B1/B2
 
@@ -174,6 +174,10 @@ Work only in `~/src/FlowBAT-B`. Read `docs/modernization/API.md` in full first. 
    - Target: `node test/parity/verify.mjs test/parity/adapters/server.mjs --allow test/parity/deviations/server.json` with 0 failed and 0 skipped. Then point the root `parity` script at the server adapter.
 6. **Tests:** Fastify `inject` tests for auth (login with a real Meteor-format hash: `bcrypt(sha256hex("123123"))`), ownership (404 for other users' documents), the analyst-versus-admin checks, CSRF, setup flow, PATCH hook behaviour, scheduler timing (fake timers) and cleanup. For Mongo, use `mongodb-memory-server`, or the running `flowbat-mongo` container (`MONGO_URL=mongodb://127.0.0.1:27017/flowbat_test?replicaSet=rs0&directConnection=true`, through `sg docker -c` if you need the docker CLI).
 7. **Do not touch `apps/web`** except to read it. Update this file's B3 row and add a "Server notes" section.
+
+## Server notes (B3)
+
+Full details, deviations and integration notes: **`docs/modernization/PROGRESS-B-server.md`**. In short: every endpoint and `/api/live` implemented; `npm run parity` now uses `test/parity/adapters/server.mjs` with `deviations/server.json` (759 passed, 0 failed, 84 allowed, 0 skipped); 47 server tests against real MongoDB and SiLK, plus 4 SSH-mode tests (`npm run test:ssh -w @flowbat/server`). No `packages/core` changes. CSRF secret lives in the signed cookie `flowbat.csrf`.
 
 ## Instructions for the web agent (B4: `apps/web`)
 
