@@ -20,7 +20,7 @@ Done (typechecks, builds, not yet tested):
 3. DONE: 47 server tests (api 30, silk 11, services 6) pass with `npm test`; typecheck, lint, build clean.
    `MONGO_URL=mongodb://127.0.0.1:27017/flowbat_b?...` (use per-file db names), real SiLK on /data: endpoints, ENDPOINTS coverage,
    Meteor-format login, ownership/admin, CSRF, setup, rwcut/rwstats/rwcount e2e, csv + rwf download, scheduler, websocket (ws pkg).
-4. SSH container `flowbat-b-silk-ssh` from ubuntu:26.04 with support/silk-build.sh --analysis-only.
+4. DONE: `apps/server/test/ssh/{Dockerfile,setup.sh}` (image+container `flowbat-b-silk-ssh`, 127.0.0.1:2522, key /tmp/flowbat-b-ssh) + `test/ssh.test.ts` (4 pass; gated by FLOWBAT_TEST_SSH=1; `npm run test:ssh -w @flowbat/server` does up/test/down).
 5. B5: systemd unit template, rewrite support/install_flowbat_ubuntu.sh, shellcheck, dry run.
 6. Fill "Server notes" in PROGRESS-B.md; lint/typecheck/test/build before commits.
 
