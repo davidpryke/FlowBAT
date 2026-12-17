@@ -56,7 +56,7 @@ export function liveRoutes(app: FastifyInstance, ctx: Context): void {
       isAdmin: hasRole(user, "admin"),
     });
     socket.on("message", (raw: Buffer) => {
-      let msg: LiveClientMessage | null = null;
+      let msg: LiveClientMessage | null;
       try {
         msg = JSON.parse(raw.toString("utf8")) as LiveClientMessage;
       } catch {

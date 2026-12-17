@@ -17,7 +17,7 @@ Done (typechecks, builds, not yet tested):
 ## Next steps (exact)
 1. DONE: parity 759 passed, 0 failed, 84 allowed, 0 skipped (`npm run parity` now uses the server adapter; `parity:core` kept). Needs `cd test/parity && npm ci` once.
 2. DONE: `test/parity/deviations/server.json` (core.json + 7 exec entries, each with a reason).
-3. PARTIAL: `api.test.ts` (30) + `silk.test.ts` (11: rwcut/rwstats/rwcount e2e, ipset+tuple, csv, rwf download, check-connection, scheduler real-time, websocket) PASS. TODO: `services.test.ts` (exec concurrency/versioning with scripted run, scheduler with fake Timers, cleanup ages).
+3. DONE: 47 server tests (api 30, silk 11, services 6) pass with `npm test`; typecheck, lint, build clean.
    `MONGO_URL=mongodb://127.0.0.1:27017/flowbat_b?...` (use per-file db names), real SiLK on /data: endpoints, ENDPOINTS coverage,
    Meteor-format login, ownership/admin, CSRF, setup, rwcut/rwstats/rwcount e2e, csv + rwf download, scheduler, websocket (ws pkg).
 4. SSH container `flowbat-b-silk-ssh` from ubuntu:26.04 with support/silk-build.sh --analysis-only.

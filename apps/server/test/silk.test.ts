@@ -234,8 +234,8 @@ describe("periodic execution and live updates", () => {
 
     // a "running" spinner state was pushed (isOutputStale true) before the result
     const states = mine.messages
-      .filter((m) => m.type === "changed" && m.id === q._id && m.doc)
-      .map((m) => (m.doc as { isOutputStale: boolean }).isOutputStale);
+      .flatMap((m) => (m.type === "changed" && m.id === q._id && m.doc ? [m.doc as { isOutputStale: boolean }] : []))
+      .map((d) => d.isOutputStale);
     expect(states).toContain(true);
     expect(theirs.messages.some((m) => m.type === "changed" && m.id === q._id)).toBe(false);
 

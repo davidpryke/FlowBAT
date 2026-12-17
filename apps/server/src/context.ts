@@ -58,17 +58,16 @@ export function createContext(opts: {
   const mail = new MailService({ mailUrl: settings.mailUrl, baseUrl: settings.baseUrl }, log, opts.mailTransport);
 
   // Late-bound references break the QueryService <-> ExecutionService/Scheduler cycles.
-  let exec!: ExecutionService;
-  let scheduler!: Scheduler;
+  const late: { exec?: ExecutionService; scheduler?: Scheduler } = {};
   const queries = new QueryService({
     c,
     live,
     run,
-    exec: () => exec,
-    resetSchedule: () => scheduler.resetSoon(),
+    exec: () => late.exec!,
+    resetSchedule: () => late.scheduler!.resetSoon(),
     log,
   });
-  exec = new ExecutionService({
+  const exec = new ExecutionService({
     repo: new MongoExecutionRepository(c, live),
     run,
     writeFile: (file, data) => writeFile(file, data, { mode: 0o600 }),
@@ -76,7 +75,9 @@ export function createContext(opts: {
     downloadDir: settings.downloadDir,
     log,
   });
-  scheduler = new Scheduler(c, queries, opts.timers, log);
+  const scheduler = new Scheduler(c, queries, opts.timers, log);
+  late.exec = exec;
+  late.scheduler = scheduler;
   const ipsets = new SetService(c, live, "ipsets");
   const tuples = new SetService(c, live, "tuples");
   const config = new ConfigService(c, live, { ipsets, tuples });
