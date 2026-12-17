@@ -227,7 +227,10 @@ export interface Endpoints {
   "GET /api/users/:id": { auth: "admin"; params: { id: string }; response: UserDto };
   /** Body: UserUpdateSchema. An admin cannot change their own group or e-mail. */
   "PATCH /api/users/:id": { auth: "admin"; params: { id: string }; body: UserUpdate; response: UserDto };
-  /** Not yourself. Also deletes the user's queries, ipsets and tuples. */
+  /**
+   * Not yourself. As in 1.5.3 the user's queries, ipsets and tuples are kept, but
+   * their scheduled queries are unscheduled (executingInterval 0, executingAt null).
+   */
   "DELETE /api/users/:id": { auth: "admin"; params: { id: string }; response: void };
   /**
    * setPassword. Self (currentPassword required) or admin (for anyone; no

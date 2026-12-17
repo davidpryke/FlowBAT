@@ -1,5 +1,5 @@
 import vue from "@vitejs/plugin-vue";
-import { defaultClientConditions } from "vite";
+import { defaultClientConditions, defaultServerConditions } from "vite";
 import { defineConfig } from "vitest/config";
 
 // "@flowbat/source" makes Vite (and Vitest) compile packages/core from src, so
@@ -7,6 +7,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [vue()],
   resolve: { conditions: ["@flowbat/source", ...defaultClientConditions] },
+  // Vitest (node environment) resolves through the SSR conditions.
+  ssr: { resolve: { conditions: ["@flowbat/source", ...defaultServerConditions] } },
   server: {
     port: 5173,
     proxy: {
