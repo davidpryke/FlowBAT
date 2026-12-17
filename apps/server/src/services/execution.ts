@@ -30,6 +30,7 @@ import {
   outputCommand,
   randomId,
   setTextFile,
+  tempdir,
   tupleRebuildCommands,
 } from "@flowbat/core";
 
@@ -52,6 +53,12 @@ export interface ExecutionDeps {
   repo: ExecutionRepository;
   run: Runner;
   writeFile: (file: string, data: string) => Promise<void>;
+  /**
+   * Local mode: create the SiLK temp dir (config.dataTempdir) if missing. The
+   * service runs with PrivateTmp, so a /tmp/<subdir> from a migrated 1.5.3 config
+   * never exists on the new box.
+   */
+  ensureTempdir?: (dir: string) => Promise<void>;
   /** QueryService.create (checkConnection inserts a quick query through it). */
   createQuery: (userId: string, fields: Partial<QueryDoc>) => Promise<QueryDoc>;
   /** Where getRwfToken copies the .rwf (FLOWBAT_DOWNLOAD_DIR). */
@@ -218,6 +225,13 @@ export class ExecutionService {
     config: ConfigDoc,
     profile: CommandProfile,
   ): Promise<ExecResult> {
+    if (!config.isSSH && this.deps.ensureTempdir) {
+      try {
+        await this.deps.ensureTempdir(tempdir(config));
+      } catch (err) {
+        return { result: "", error: `Cannot create the SiLK temp directory ${tempdir(config)}: ${(err as Error).message}`, code: 255 };
+      }
+    }
     const errors: string[] = [];
     let isIpsetStale = false;
     for (const field of ["dipSet", "sipSet", "anySet"] as const) {

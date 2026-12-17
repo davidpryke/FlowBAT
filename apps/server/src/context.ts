@@ -1,6 +1,6 @@
 // The service graph, built once per app.
 
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 import type { Transporter } from "nodemailer";
 
@@ -71,6 +71,9 @@ export function createContext(opts: {
     repo: new MongoExecutionRepository(c, live),
     run,
     writeFile: (file, data) => writeFile(file, data, { mode: 0o600 }),
+    ensureTempdir: async (dir) => {
+      await mkdir(dir, { recursive: true, mode: 0o700 });
+    },
     createQuery: (userId, fields) => queries.create(userId, fields),
     downloadDir: settings.downloadDir,
     log,

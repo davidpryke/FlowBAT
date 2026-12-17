@@ -260,3 +260,21 @@ describe("periodic execution and live updates", () => {
     a = await agent(env, "analyst@example.org");
   });
 });
+
+describe("SiLK temp dir", () => {
+  it("is created in local mode when missing (migrated config, PrivateTmp)", async () => {
+    const missing = `${SILK_CONFIG.dataTempdir}-missing-${process.pid}`;
+    execFileSync("rm", ["-rf", missing]);
+    await env.app.flowbat.config.update({ dataTempdir: missing });
+    try {
+      const q = await runQuery({ cmd: WINDOW, fields: ["sIP"], fieldsOrder: ["sIP"] });
+      expect(q.error).toBe("");
+      expect(q.result.split("\n")).toHaveLength(11);
+      expect(existsSync(`${missing}/${q._id}.rwf`)).toBe(true);
+      expect(execFileSync("stat", ["-c", "%a", missing]).toString().trim()).toBe("700");
+    } finally {
+      await env.app.flowbat.config.update({ dataTempdir: SILK_CONFIG.dataTempdir });
+      execFileSync("rm", ["-rf", missing]);
+    }
+  });
+});
