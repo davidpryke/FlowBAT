@@ -119,9 +119,14 @@ async function useInterface(p: Page, iface: "cmd" | "builder"): Promise<void> {
   await expect(p.getByTestId(iface)).toBeVisible();
 }
 
-/** Clicks Execute; returns the time just before, for waitForResult's `since`. */
-async function execute(p: Page): Promise<Date> {
-  const t = new Date();
+/**
+ * Clicks Execute. With an id, returns the query's server-side updatedAt from just
+ * before the click, for waitForResult's `since`. The client clock is never compared
+ * with server times: against a remote server a few ms of skew make a fast result
+ * look "old".
+ */
+async function execute(p: Page, id?: string): Promise<Date> {
+  const t = id ? new Date((await getQuery(p, id)).updatedAt) : new Date();
   await p.getByTestId("execute").first().click();
   return t;
 }
@@ -241,7 +246,7 @@ test("3.3 builder query: rwcut results, pagination, sort, column reorder, pivot"
   await page.getByTestId("pivot-menu").getByTestId("pivot-protocol").click();
   await expect.poll(async () => (await getQuery(page, id)).protocol).toMatch(/^\d+$/);
   const pivotProtocol = (await getQuery(page, id)).protocol as string;
-  const t = await execute(page);
+  const t = await execute(page, id);
   q = await waitForResult(page, id, { since: t });
   const hdr = q.result.split("\n")[0]!.split("|").map((h) => h.trim());
   const protocols = new Set(rowsOf(q.result).map((r) => r[hdr.indexOf("pro")] ?? r[hdr.indexOf("protocol")]));
@@ -337,7 +342,7 @@ test("3.6 IP set and tuple file used in queries", async () => {
   expect([...new Set(rowsOf(q.result).map((r) => r[0]))]).toEqual([someIP]);
 
   await patchQuery(page, id, { sipSetEnabled: false, tupleFileEnabled: true, tupleFile: tupleId });
-  const t = await execute(page);
+  const t = await execute(page, id);
   const q2 = await waitForResult(page, id, { since: t });
   expect([...new Set(rowsOf(q2.result).map((r) => r[0]))]).toEqual([someIP]);
 
@@ -356,7 +361,7 @@ test("3.7 exclusions", async () => {
   await page.goto("/query/" + id);
   await setEditor(page, "q-cmd", QUERY_INPUT, async () => (await getQuery(page, id)).cmd);
   await setEditor(page, "q-exclusionsCmd", "--protocol=6 OR --protocol=17", async () => (await getQuery(page, id)).exclusionsCmd);
-  const t = await execute(page);
+  const t = await execute(page, id);
   const q = await waitForResult(page, id, { since: t });
   const protocols = new Set(rowsOf(q.result).map((r) => r[4]));
   expect(protocols.size).toBeGreaterThan(0);
