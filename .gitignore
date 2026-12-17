@@ -1,3 +1,11 @@
 node_modules/
 mup.json
 settings.json
+
+# Build output (never commit; build at install time)
+private/bundle
+/build/
+dist/
+
+# Logs
+*.log

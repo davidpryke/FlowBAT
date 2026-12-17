@@ -1,9 +1,0 @@
-{
-  "packages": {
-    "iron-router": {},
-    "collection-hooks": {},
-    "fast-render": {},
-    "jade": {},
-    "handlebars-server": {}
-  }
-}
