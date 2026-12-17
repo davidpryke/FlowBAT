@@ -1,0 +1,17 @@
+{
+  "name": "flowbat-parity-fixtures",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Golden fixtures for FlowBAT SiLK command generation and result parsing, produced by the original CoffeeScript code.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "generate": "node generate.mjs",
+    "verify": "node verify.mjs ./adapters/original.mjs",
+    "check-determinism": "node generate.mjs --out /tmp/flowbat-golden-a.json && node generate.mjs --out /tmp/flowbat-golden-b.json && cmp /tmp/flowbat-golden-a.json /tmp/flowbat-golden-b.json && echo deterministic"
+  },
+  "dependencies": {
+    "coffeescript": "2.7.0",
+    "underscore": "1.13.7"
+  }
+}
