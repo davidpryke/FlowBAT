@@ -40,7 +40,7 @@ Requires Node 22+, Docker and SiLK (`support/silk-build.sh`).
 ```bash
 npm ci
 ./support/mongo-docker.sh          # MongoDB 8 on 127.0.0.1:27017
-npm run dev -w @flowbat/server     # API on :3100 (environment variables: see docs/modernization/PROGRESS-B-server.md)
+npm run dev -w @flowbat/server     # API on :3100 (environment variables: see apps/server/src/settings.ts)
 npm run dev -w @flowbat/web        # UI on :5173, proxies /api to :3100
 ```
 

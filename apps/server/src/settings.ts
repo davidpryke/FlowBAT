@@ -1,6 +1,6 @@
 // Runtime configuration, from the environment and optionally /etc/flowbat/flowbat.env
 // (KEY=VALUE lines, `#` comments, optional single/double quotes). Real environment
-// variables win over the file. See docs/modernization/PROGRESS-B.md (server notes).
+// variables win over the file. Each setting is documented on `Settings` below.
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
