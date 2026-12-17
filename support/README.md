@@ -129,6 +129,11 @@ passwords.
      `meteor --port 1800 run --settings settings/dev.json` if it isn't
      running, then run
      `mongodump --host 127.0.0.1 --port 1801 --db meteor --out ~/flowbat-dump`
+
+   Use the `mongodump` that matches the old server: on old Ubuntu boxes,
+   `sudo apt-get install mongodb-clients`. Current MongoDB Database Tools
+   (100.x) need MongoDB 4.2 or later and cannot connect to the MongoDB
+   2.4-3.6 that FlowBAT 1.5.x installed or that Meteor 1.6 bundles.
 2. Stop the old FlowBAT (`sudo systemctl stop flowbat`, or kill the
    `node main.js` and meteor processes) so it doesn't change data after the
    dump.

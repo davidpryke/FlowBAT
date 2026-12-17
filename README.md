@@ -14,11 +14,13 @@ This is FlowBAT 2: a TypeScript rewrite of FlowBAT 1.5.3 (Meteor) for current Li
 sudo ./support/install_flowbat_ubuntu.sh --silk-sensor eth0 --silk-src ~/silk-src --https flowbat.example.org
 ```
 
+The installer builds FlowBAT and SiLK on the target machine, so give it about **4 GB of RAM while installing**. A VM with 2.2 GB stalled while installing (it was swapping hard). Once running, FlowBAT itself needs only about 120 MB, and MongoDB a few hundred more.
+
 Run `./support/install_flowbat_ubuntu.sh --help` for all options: analysis-only SiLK, an existing MongoDB (`--mongo-url`), port, mail and Let's Encrypt. `--dry-run` shows what the installer would do without changing anything.
 
 When it finishes, open the URL it prints. The first visit walks you through creating the admin account and the SiLK settings.
 
-Upgrading from an older FlowBAT: see "Migrating from an old FlowBAT" in `support/README.md`. You take a `mongodump` on the old box, then run `support/mongo-docker.sh --migrate-from <dump>`.
+Upgrading from an older FlowBAT: see "Migrating from an old FlowBAT" in `support/README.md`. You take a `mongodump` on the old box with the old box's own tools (`mongodb-clients`; current MongoDB Database Tools cannot connect to the MongoDB 2.4-3.6 that 1.5.x used), then run `support/mongo-docker.sh --migrate-from <dump>`.
 
 ## Layout
 
