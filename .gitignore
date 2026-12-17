@@ -21,3 +21,4 @@ flowbat.env
 
 # Parity reports
 test/parity/report*.json
+test/e2e/test-results/

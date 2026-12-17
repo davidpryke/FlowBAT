@@ -10,7 +10,7 @@ Plan: `docs/modernization/PLAN.md`, sections B1–B5. API contract: `packages/co
 | B2 `packages/core` + parity | core agent | **done** (2026-12-17) |
 | API contract (`api.ts`, `API.md`) | core agent | **done** (2026-12-17) |
 | B3 `apps/server` | server agent | **done** (2026-12-17), see `PROGRESS-B-server.md` |
-| B4 `apps/web` | web agent | not started (placeholder page only) |
+| B4 `apps/web` | web agent | complete: all routes ported, Vitest 18, Playwright 3.1-3.12 pass (see PROGRESS-B-web.md) |
 | B5 build and install, README, removal of the Meteor tree | last | server parts done (`support/install_flowbat_ubuntu.sh`, `support/flowbat.service`); README rewrite, Meteor tree removal and e2e smoke test remain |
 
 ### Checks at the end of stage B1/B2
