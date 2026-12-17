@@ -10,6 +10,7 @@ import { applyUserDefaults, randomId } from "@flowbat/core";
 import { CSRF_HEADER } from "@flowbat/core/api";
 import bcrypt from "bcryptjs";
 import type { FastifyInstance } from "fastify";
+import type { Db } from "mongodb";
 import { MongoClient } from "mongodb";
 
 import type { AppOptions } from "../src/app.js";
@@ -30,13 +31,20 @@ export interface TestEnv {
   close: () => Promise<void>;
 }
 
-export async function makeEnv(name: string, opts: Partial<AppOptions> = {}, env: Record<string, string> = {}): Promise<TestEnv> {
+export async function makeEnv(
+  name: string,
+  opts: Partial<AppOptions> = {},
+  env: Record<string, string> = {},
+  /** Runs on the empty database before the app starts (e.g. to recreate a migrated 1.5.3 database). */
+  prepare?: (db: Db) => Promise<void>,
+): Promise<TestEnv> {
   mkdirSync(DATA_TEMPDIR, { recursive: true });
   const downloadDir = mkdtempSync(path.join(tmpdir(), "flowbat-b-dl-"));
   const mongoUrl = `${MONGO_HOST}/flowbat_b_test_${name}${MONGO_QS}`;
   const client = new MongoClient(mongoUrl);
   await client.connect();
   await client.db().dropDatabase();
+  if (prepare) await prepare(client.db());
   const settings = loadSettings(
     {
       SESSION_SECRET: "test-secret-0123456789-abcdefghijklmnop",

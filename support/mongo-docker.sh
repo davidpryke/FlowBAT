@@ -50,8 +50,10 @@ Migrating from an old FlowBAT (Meteor 1.x) box:
          mongodump --host 127.0.0.1 --port 27017 --db flowbat --out ~/flowbat-dump
        'meteor run' dev instance (MongoDB on app port + 1, database 'meteor'):
          mongodump --host 127.0.0.1 --port 1801 --db meteor --out ~/flowbat-dump
-     (Old Ubuntu boxes may need: sudo apt-get install mongodb-clients, or
-      MongoDB Database Tools from mongodb.com.)
+     Use the mongodump that matches the OLD server: on old Ubuntu boxes
+       sudo apt-get install mongodb-clients
+     Current MongoDB Database Tools (100.x) cannot connect to the MongoDB
+     2.4-3.6 that 1.5.x installed or that 'meteor run' bundles (they need 4.2+).
   2. Copy ~/flowbat-dump to the new box, e.g. with scp -r.
   3. On the NEW box:
        sudo $0 --migrate-from ~/flowbat-dump [--drop]

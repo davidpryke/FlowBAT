@@ -38,6 +38,14 @@ export function collections(db: Db): Collections {
   };
 }
 
+/**
+ * An index on the same key already exists with other options (e.g. created by
+ * Meteor 1.x accounts-password in a migrated 1.5.3 database): keep it.
+ */
+function keepExisting(err: { codeName?: string }): void {
+  if (err?.codeName !== "IndexOptionsConflict" && err?.codeName !== "IndexKeySpecsConflict") throw err;
+}
+
 /** API.md §3.6 "Startup": indexes. */
 export async function ensureIndexes(c: Collections): Promise<void> {
   await Promise.all([
@@ -45,13 +53,10 @@ export async function ensureIndexes(c: Collections): Promise<void> {
     c.queries.createIndex({ executingAt: 1 }),
     c.ipsets.createIndex({ ownerId: 1 }),
     c.tuples.createIndex({ ownerId: 1 }),
-    // Meteor creates this index (named "emails.address_1", unique + sparse) itself; reuse it when present.
-    c.users
-      .createIndex({ "emails.address": 1 }, { unique: true, sparse: true })
-      .catch((err: { codeName?: string }) => {
-        if (err?.codeName !== "IndexOptionsConflict" && err?.codeName !== "IndexKeySpecsConflict") throw err;
-      }),
-    c.users.createIndex({ "services.password.reset.token": 1 }, { sparse: true }),
+    // Both are defined exactly as Meteor 1.x defines them (unique + sparse, same
+    // auto-generated names), so fresh and migrated databases end up identical.
+    c.users.createIndex({ "emails.address": 1 }, { unique: true, sparse: true }).catch(keepExisting),
+    c.users.createIndex({ "services.password.reset.token": 1 }, { unique: true, sparse: true }).catch(keepExisting),
     c.sessions.createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
     c.sessions.createIndex({ userId: 1 }),
   ]);
