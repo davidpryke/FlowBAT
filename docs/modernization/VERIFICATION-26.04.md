@@ -14,6 +14,7 @@ This uses the official tarballs for libfixbuf 2.5.4, YAF 2.20.3 and SiLK 3.24.2,
 |---|---|
 | 2. Fresh install | Pass, after the fixes below. `flowbat`, `docker` and `nginx` are active. MongoDB 8.3 (rs0) listens on 127.0.0.1:27017 and FlowBAT on 127.0.0.1:1800. nginx serves 80 (redirect) and 443. Re-running the installer upgrades in place: SiLK is skipped, SESSION_SECRET and the certificate are kept, and it takes about 13 s with a warm npm cache. |
 | 3. Browser smoke test, run from the dev host through nginx over HTTPS (`FLOWBAT_E2E_BASE_URL=https://flowbat-vm`) | **12/12 pass.** 3.12 (SSH mode) was skipped because it needs a second SiLK host. The suite also still passes 12/12 in local mode. |
+| 3.12 SSH mode | **Pass, both ways, 13/13 each.** (a) The installed copy on the VM in SSH mode, using the key the installer generated (`/etc/flowbat/identity`), connects to a `silk` account on the VM; ssh/scp run as the `flowbat` user under the unit's hardening. (b) A FlowBAT server on the dev host uses the VM as a remote SiLK host over the network. Both cover the connection check, a cmd query and the `.rwf` download over scp. |
 | 4. Migration from a real 1.5.3 database | **Pass, after the fixes below.** The original 1.5.3 code (`master`) ran on Meteor 1.6 / MongoDB 3.4. Data was created through its own client code and dumped with mongodump 3.4, then `mongo-docker.sh --migrate-from <dump> --drop` was run. Old users log in with their old passwords, and a wrong password is rejected. All queries, the IP set, the tuple file, the dashboard and the config came across. Stored results display and the queries re-run. The analyst still sees only their own query and gets 403 on `/api/users`. The fixture is kept outside the repo in `~/src/flowbat-migration-153`. |
 | 5. HTTPS | **Pass.** HTTP redirects to HTTPS, and cookies are `Secure; HttpOnly; SameSite=Lax`. nginx logged 29 WebSocket upgrades (101) on `/api/live` during the suite and nothing in error.log. Periodic execution (3.9) refreshes through the proxy. With a valid session, a same-origin WebSocket stays open and a foreign `Origin` is closed with 4401. |
 
@@ -32,6 +33,6 @@ This uses the official tarballs for libfixbuf 2.5.4, YAF 2.20.3 and SiLK 3.24.2,
 After these fixes: core tests pass, the server has 51 integration tests, and parity is unchanged at 759 pass / 84 allowed.
 
 ## Still open
-- 3.12 SSH mode has not been run against the VM. It passed earlier in 26.04 containers.
+- SSH mode keeps 1.5.3's `StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null`, so the SiLK host's key is never checked. That's a possible follow-up hardening.
 - `silk-build.sh` warns "release discovery failed" on the VM even though the pinned versions are used. Harmless, but noisy.
 - No time was recorded for the first full install on a fresh VM, because the 2.2 GB stall interrupted it.
