@@ -1,0 +1,39 @@
+{
+  "name": "@flowbat/server",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "FlowBAT API server (Fastify) and static host for the built SPA",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/index.js",
+    "dev": "tsx watch --conditions=@flowbat/source src/index.ts",
+    "test:ssh": "test/ssh/setup.sh up && FLOWBAT_TEST_SSH=1 vitest run test/ssh.test.ts; s=$?; test/ssh/setup.sh down; exit $s"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.6",
+    "@fastify/csrf-protection": "8.0.2",
+    "@fastify/mongodb": "10.0.2",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/session": "11.2.2",
+    "@fastify/static": "11.0.0",
+    "@fastify/websocket": "11.3.8",
+    "@flowbat/core": "2.0.0-alpha.0",
+    "bcryptjs": "3.0.3",
+    "fastify": "5.12.10",
+    "handlebars": "4.7.10",
+    "mongodb": "7.10.1",
+    "nodemailer": "10.6.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "8.0.2",
+    "@types/ws": "8.18.2",
+    "tsx": "4.23.16",
+    "ws": "8.23.3"
+  }
+}

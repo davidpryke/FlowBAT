@@ -1,11 +1,37 @@
 {
-  "name": "FlowBAT",
+  "name": "flowbat",
+  "version": "2.0.0-alpha.0",
   "private": true,
-  "scripts": {
-    "start": "meteor run"
+  "description": "FlowBAT: web frontend for CERT SiLK (TypeScript rewrite: Fastify + Vue 3)",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
   },
-  "dependencies": {
-    "babel-runtime": "^6.26.0",
-    "bcrypt": "^0.8.7"
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @flowbat/core && npm run build -w @flowbat/server -w @flowbat/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present && npm run parity",
+    "parity": "npm run build -w @flowbat/core && npm run build -w @flowbat/server && node test/parity/verify.mjs test/parity/adapters/server.mjs --allow test/parity/deviations/server.json --quiet",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "parity:core": "npm run build -w @flowbat/core && node test/parity/verify.mjs test/parity/adapters/core.mjs --allow test/parity/deviations/core.json --quiet"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-vue": "10.13.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
   }
 }

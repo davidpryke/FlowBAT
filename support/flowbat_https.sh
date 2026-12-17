@@ -1,160 +1,231 @@
-#!/bin/bash
-# This script is just a really quick way to get FlowBAT operating via an nginx https
-# proxy. The security of the keys and all configuration details is the burden of the
-# user. The only configuration item you'll need to make sure you specify is the
-# common name (use ip address or hostname of flowbat box).
+#!/usr/bin/env bash
+# flowbat_https.sh: put FlowBAT behind an nginx HTTPS reverse proxy.
+#
+#  * TLS 1.2 / 1.3 only (Mozilla "intermediate" ciphers), HSTS
+#  * WebSocket upgrade headers (needed by Meteor DDP and by the
+#    Fastify /api/live socket)
+#  * self-signed certificate by default, or Let's Encrypt via
+#    certbot's nginx plugin with --certbot DOMAIN
+#  * proxies to FlowBAT on 127.0.0.1:1800; FlowBAT itself should listen on
+#    127.0.0.1 only once this proxy is in place.
+#
+# Non-interactive and idempotent. Run with --help for usage.
 
-# References:
-# https://www.digitalocean.com/community/tutorials/how-to-deploy-a-meteor-js-application-on-ubuntu-14-04-with-nginx
-# https://www.digitalocean.com/community/tutorials/how-to-create-a-ssl-certificate-on-nginx-for-ubuntu-12-04
-# http://blog.didierstevens.com/2008/12/30/howto-make-your-own-cert-with-openssl/
+set -Eeuo pipefail
 
-ask() {
-    while true; do
+UPSTREAM="127.0.0.1:1800"
+SERVER_NAME=""
+CERTBOT_DOMAIN=""
+CERTBOT_EMAIL=""
+REGEN_CERT=0
+KEEP_DEFAULT_SITE=0
+SITE=flowbat
+SSL_DIR=/etc/nginx/ssl
+SITE_FILE=/etc/nginx/sites-available/$SITE
 
-        if [ "${2:-}" = "Y" ]; then
-            prompt="Y/n"
-            default=Y
-        elif [ "${2:-}" = "N" ]; then
-            prompt="y/N"
-            default=N
-        else
-            prompt="y/n"
-            default=
-        fi
+usage() {
+  cat <<EOF
+Usage: sudo $0 [OPTIONS]
 
-        # Ask the question
-        read -p "$1 [$prompt] " REPLY
+Install nginx as an HTTPS reverse proxy for FlowBAT.
 
-        # Default?
-        if [ -z "$REPLY" ]; then
-            REPLY=$default
-        fi
+Options:
+  --server-name NAME     Host name for the certificate and server_name
+                         (default: \$(hostname -f)).
+  --upstream HOST:PORT   FlowBAT address (default: $UPSTREAM).
+  --certbot DOMAIN       Get a Let's Encrypt certificate for DOMAIN with
+                         certbot (DOMAIN must resolve to this host and port
+                         80 must be reachable). Implies --server-name DOMAIN.
+  --email ADDRESS        Contact e-mail for Let's Encrypt (recommended with
+                         --certbot; without it certbot registers anonymously).
+  --regenerate-cert      Replace an existing self-signed certificate.
+  --keep-default-site    Do not disable nginx's stock 'default' site.
+  -h, --help             Show this help.
 
-        # Check if the reply is valid
-        case "$REPLY" in
-            Y|y) return 0 ;;
-            N|n) return 1 ;;
-        *) echo "You must give a y or n answer." ;;
-        esac
-
-    done
+Files: $SITE_FILE, $SSL_DIR/flowbat.{crt,key}
+EOF
 }
 
-echo "$(tput setaf 6)This script will mirror FlowBAT to an NGINX HTTPS proxy."
-if ask "$(tput setaf 3)The existing HTTP FlowBAT instance will still be available after setting up this HTTPS proxy, so you'll need to block access to it after running this script if you want it inaccessible. Do you want to go ahead and try to set up an HTTPS proxy for FlowBAT?$(tput sgr0)"; then
-	echo "Proceeding to install."
-else
-	exit
+info() { printf '==> %s\n' "$*"; }
+warn() { printf 'WARNING: %s\n' "$*" >&2; }
+die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+trap 'die "failed at line $LINENO: $BASH_COMMAND"' ERR
+
+while (($#)); do
+  case "$1" in
+    --server-name) SERVER_NAME=${2:?}; shift ;;
+    --upstream) UPSTREAM=${2:?}; shift ;;
+    --certbot) CERTBOT_DOMAIN=${2:?--certbot needs a domain}; shift ;;
+    --email) CERTBOT_EMAIL=${2:?}; shift ;;
+    --regenerate-cert) REGEN_CERT=1 ;;
+    --keep-default-site) KEEP_DEFAULT_SITE=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; die "unknown argument: $1" ;;
+  esac
+  shift
+done
+
+[[ $EUID -eq 0 ]] || die "run as root (sudo $0 ...)"
+[[ -n "$CERTBOT_DOMAIN" ]] && SERVER_NAME=$CERTBOT_DOMAIN
+[[ -n "$SERVER_NAME" ]] || SERVER_NAME=$(hostname -f 2>/dev/null || hostname)
+[[ "$SERVER_NAME" =~ ^[A-Za-z0-9.-]+$ ]] || die "invalid server name: $SERVER_NAME"
+upstream_re='^[][A-Za-z0-9.:-]+:[0-9]+$'
+[[ "$UPSTREAM" =~ $upstream_re ]] || die "invalid upstream: $UPSTREAM"
+
+have_systemd() { [[ -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; }
+
+reload_nginx() {
+  nginx -t
+  if have_systemd; then
+    systemctl enable nginx >/dev/null 2>&1 || true
+    systemctl reload-or-restart nginx
+  elif pgrep -x nginx >/dev/null; then
+    nginx -s reload
+  else
+    nginx
+  fi
+}
+
+export DEBIAN_FRONTEND=noninteractive
+pkgs=(nginx openssl)
+[[ -n "$CERTBOT_DOMAIN" ]] && pkgs+=(certbot python3-certbot-nginx)
+missing=()
+for p in "${pkgs[@]}"; do dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); done
+if ((${#missing[@]})); then
+  info "Installing ${missing[*]}"
+  apt-get update -qq
+  apt-get install -y -qq "${missing[@]}" >/dev/null
 fi
 
-# Installing nginx
-echo ""
-echo "$(tput setaf 6)Installing NGINX$(tput sgr0)"
-sudo apt-get install -y nginx
+# --------------------------------------------------------------------------
+# Self-signed certificate (also used as a bootstrap before certbot runs)
+# --------------------------------------------------------------------------
+install -d -m 0700 "$SSL_DIR"
+if [[ ! -s "$SSL_DIR/flowbat.crt" || ! -s "$SSL_DIR/flowbat.key" ]] || (( REGEN_CERT )); then
+  san="DNS:$SERVER_NAME,DNS:localhost,IP:127.0.0.1"
+  for ip in $(hostname -I 2>/dev/null || true); do san+=",IP:$ip"; done
+  info "Generating self-signed certificate for $SERVER_NAME ($san)"
+  openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 825 \
+    -subj "/CN=$SERVER_NAME" -addext "subjectAltName=$san" \
+    -keyout "$SSL_DIR/flowbat.key" -out "$SSL_DIR/flowbat.crt" 2>/dev/null
+  chmod 0600 "$SSL_DIR/flowbat.key"
+else
+  info "Keeping existing certificate $SSL_DIR/flowbat.crt"
+fi
 
-# Generate keys
-echo ""
-echo "$(tput setaf 6)Generating keys. Set the common name to the IP or hostname of the FlowBAT device.$(tput sgr0)"
-sudo mkdir /etc/nginx/ssl
-sudo openssl genrsa -des3 -out /etc/nginx/ssl/flowbat.key 4096
-sudo openssl req -new -key /etc/nginx/ssl/flowbat.key -out /etc/nginx/ssl/flowbat.csr #common name should be ip or hostname *important*
-sudo cp /etc/nginx/ssl/flowbat.key /etc/nginx/ssl/flowbat.key.org
-sudo openssl rsa -in /etc/nginx/ssl/flowbat.key.org -out /etc/nginx/ssl/flowbat.key
-sudo openssl x509 -req -days 365 -in /etc/nginx/ssl/flowbat.csr -signkey /etc/nginx/ssl/flowbat.key -out /etc/nginx/ssl/flowbat.crt
-sudo chmod 0700 /etc/nginx/ssl
+# --------------------------------------------------------------------------
+# nginx site
+# --------------------------------------------------------------------------
+write_site() {
+  local cert=$1 key=$2 listen_tls http2_line="" ver
+  ver=$(nginx -v 2>&1 | sed -nE 's|.*nginx/([0-9.]+).*|\1|p')
+  # "http2 on;" exists since nginx 1.25.1; older versions use the listen flag.
+  if [[ "$(printf '%s\n1.25.1\n' "$ver" | sort -V | head -n1)" == "1.25.1" ]]; then
+    listen_tls="ssl"; http2_line="    http2 on;"
+  else
+    listen_tls="ssl http2"
+  fi
+  cat > "$SITE_FILE" <<EOF
+# FlowBAT HTTPS reverse proxy, written by support/flowbat_https.sh.
+# Re-running the script regenerates this file.
 
-#Creating FlowBAT nginx configuration
-echo ""
-echo "$(tput setaf 6)Creating FlowBAT nginx configuration$(tput sgr0)"
-cat > flowbatnginx << 'EOF'
-server_tokens off; # for security-by-obscurity: stop displaying nginx version
-
-# this section is needed to proxy web-socket connections
-map $http_upgrade $connection_upgrade {
+map \$http_upgrade \$flowbat_connection_upgrade {
     default upgrade;
-    ''      close;
+    ''      '';      # keep upstream keepalive for plain requests
 }
 
-# HTTP
-server {
-    listen 80 default_server; # if this is not a default server, remove "default_server"
-    listen [::]:80 default_server ipv6only=on;
-
-    root /usr/share/nginx/html; # root is irrelevant
-    index index.html index.htm; # this is also irrelevant
-
-    server_name todos.net; # the domain on which we want to host the application. Since we set "default_server" previously, nginx will answer all hosts anyway.
-
-    # redirect non-SSL to SSL
-    location / {
-        rewrite     ^ https://$server_name$request_uri? permanent;
-    }
+upstream flowbat_app {
+    server $UPSTREAM;
+    keepalive 16;
 }
 
-# HTTPS server
 server {
-    listen 443 ssl spdy; # we enable SPDY here
-    server_name todos.net; # this domain must match Common Name (CN) in the SSL certificate
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name $SERVER_NAME;
+    server_tokens off;
 
-    root html; # irrelevant
-    index index.html; # irrelevant
+    location /.well-known/acme-challenge/ { root /var/www/html; }
 
-    ssl_certificate /etc/nginx/ssl/flowbat.crt; # full path to SSL certificate and CA certificate concatenated together
-    ssl_certificate_key /etc/nginx/ssl/flowbat.key; # full path to SSL key
+    location / { return 301 https://\$host\$request_uri; }
+}
 
-    # performance enhancement for SSL
-    ssl_stapling on;
-    ssl_session_cache shared:SSL:10m;
-    ssl_session_timeout 5m;
+server {
+    listen 443 $listen_tls default_server;
+    listen [::]:443 $listen_tls default_server;
+$http2_line
+    server_name $SERVER_NAME;
+    server_tokens off;
 
-    # safety enhancement to SSL: make sure we actually use a safe cipher
-    ssl_prefer_server_ciphers on;
-    ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
-    ssl_ciphers 'ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:kEDH+AESGCM:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA:ECDHE-ECDSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA:DHE-RSA-AES256-SHA256:DHE-DSS-AES256-SHA:AES128-GCM-SHA256:AES256-GCM-SHA384:ECDHE-RSA-RC4-SHA:ECDHE-ECDSA-RC4-SHA:RC4-SHA:HIGH:!aNULL:!eNULL:!EXPORT:!DES:!3DES:!MD5:!PSK';
+    ssl_certificate     $cert;
+    ssl_certificate_key $key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:FlowBAT_SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
 
-    # config to enable HSTS(HTTP Strict Transport Security) https://developer.mozilla.org/en-US/docs/Security/HTTP_Strict_Transport_Security
-    # to avoid ssl stripping https://en.wikipedia.org/wiki/SSL_stripping#SSL_stripping
-    add_header Strict-Transport-Security "max-age=31536000;";
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
 
-    # If your application is not compatible with IE <= 10, this will redirect visitors to a page advising a browser update
-    # This works because IE 11 does not present itself as MSIE anymore
-    if ($http_user_agent ~ "MSIE" ) {
-        return 303 https://browser-update.org/update.html;
-    }
+    # Uploaded IP sets / tuple files can be large.
+    client_max_body_size 64m;
 
-    # pass all requests to Meteor
     location / {
-        proxy_pass http://127.0.0.1:1800;
+        proxy_pass http://flowbat_app;
         proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade; # allow websockets
-        proxy_set_header Connection $connection_upgrade;
-        proxy_set_header X-Forwarded-For $remote_addr; # preserve client IP
-
-        # this setting allows the browser to cache the application in a way compatible with Meteor
-        # on every applicaiton update the name of CSS and JS file is different, so they can be cache infinitely (here: 30 days)
-        # the root path (/) MUST NOT be cached
-        if ($uri != '/') {
-            expires 30d;
-        }
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection \$flowbat_connection_upgrade;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header X-Forwarded-Host \$host;
+        # Long-running SiLK queries and idle live-update sockets.
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+        proxy_buffering off;
     }
 }
 EOF
+}
 
-echo ""
-# set flowbat to be the default page
-echo "$(tput setaf 6)Setting FlowBAT to be the default page$(tput sgr0)"
-sudo cp flowbatnginx /etc/nginx/sites-available/flowbat
-sudo rm /etc/nginx/sites-enabled/default
-sudo ln -s /etc/nginx/sites-available/flowbat /etc/nginx/sites-enabled/flowbat
+write_site "$SSL_DIR/flowbat.crt" "$SSL_DIR/flowbat.key"
+ln -sfn "$SITE_FILE" /etc/nginx/sites-enabled/$SITE
+if (( ! KEEP_DEFAULT_SITE )) && [[ -e /etc/nginx/sites-enabled/default ]]; then
+  info "Disabling nginx's default site (it also claims port 80 default_server)"
+  rm -f /etc/nginx/sites-enabled/default
+fi
+reload_nginx
 
-echo ""
-# Test and Reload nginx with the new configuration
-echo "$(tput setaf 6)Testing/Reloading nginx with the new configuration$(tput sgr0)"
-sudo nginx -t
-sudo nginx -s reload
+# --------------------------------------------------------------------------
+# Optional Let's Encrypt certificate
+# --------------------------------------------------------------------------
+if [[ -n "$CERTBOT_DOMAIN" ]]; then
+  info "Requesting a Let's Encrypt certificate for $CERTBOT_DOMAIN"
+  cb=(certbot certonly --nginx --non-interactive --agree-tos --keep-until-expiring -d "$CERTBOT_DOMAIN")
+  if [[ -n "$CERTBOT_EMAIL" ]]; then cb+=(-m "$CERTBOT_EMAIL"); else cb+=(--register-unsafely-without-email); fi
+  "${cb[@]}"
+  le="/etc/letsencrypt/live/$CERTBOT_DOMAIN"
+  write_site "$le/fullchain.pem" "$le/privkey.pem"
+  # certbot.timer renews; reload nginx afterwards so it serves the new cert.
+  install -d /etc/letsencrypt/renewal-hooks/deploy
+  printf '#!/bin/sh\nsystemctl reload nginx\n' > /etc/letsencrypt/renewal-hooks/deploy/flowbat-nginx-reload
+  chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/flowbat-nginx-reload
+  reload_nginx
+fi
 
-# Try going to the page in your browser.
-echo "$(tput setaf 6)Try going to the page in your browser.$(tput sgr0)"
-echo 'https://{ipaddress or hostname you defined}'
-
+# --------------------------------------------------------------------------
+# Advice
+# --------------------------------------------------------------------------
+port=${UPSTREAM##*:}
+if command -v ss >/dev/null 2>&1 && ss -Hltn "sport = :$port" 2>/dev/null | awk '{print $4}' | grep -qE '^(\*|0\.0\.0\.0|\[::\]):'; then
+  warn "FlowBAT is listening on all interfaces on port $port; bind it to 127.0.0.1 so it is only reachable through HTTPS."
+fi
+info "Done. Browse to https://$SERVER_NAME/"
+if [[ -z "$CERTBOT_DOMAIN" ]]; then
+  info "The certificate is self-signed; browsers will warn until you trust $SSL_DIR/flowbat.crt or use --certbot."
+fi
+exit 0

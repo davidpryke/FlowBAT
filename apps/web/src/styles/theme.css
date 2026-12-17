@@ -1,0 +1,571 @@
+/*
+ * FlowBAT look on Bootstrap 5. Ported from client/compatibility/theme/
+ * (the "Bracket" theme by themepixels: style.default.css, bootstrap-override.css)
+ * and the Stylus files in client/templates (layout, theme-overrides, results, ...).
+ * Bootstrap 3's .panel family does not exist in Bootstrap 5, so it is defined here.
+ */
+
+:root {
+  --fb-bg: #e4e7ea;
+  --fb-text: #636e7b;
+  --fb-label: #4a535e;
+  --fb-primary: #428bca;
+  --fb-primary-dark: #357ebd;
+  --fb-success: #1caf9a;
+  --fb-success-dark: #17a08c;
+  --fb-dark: #1d2939;
+  --bs-body-font-family: "Lato", "Lucida Grande", "Lucida Sans Unicode", Helvetica, sans-serif;
+  --bs-body-font-size: 13px;
+  --bs-body-line-height: 21px;
+  --bs-body-color: var(--fb-text);
+  --bs-body-bg: var(--fb-bg);
+  --bs-link-color: var(--fb-primary);
+  --bs-link-color-rgb: 66, 139, 202;
+  --bs-link-hover-color: #2a6496;
+  --bs-link-hover-color-rgb: 42, 100, 150;
+  --bs-primary: var(--fb-primary);
+  --bs-primary-rgb: 66, 139, 202;
+  --bs-border-radius: 3px;
+}
+
+html {
+  height: auto;
+}
+body {
+  background-color: var(--fb-bg);
+  color: var(--fb-text);
+  overflow-y: scroll;
+  min-height: 100vh;
+}
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main.flowbat-main {
+  flex: 1 0 auto;
+  padding: 20px 0;
+}
+h1,
+h2,
+h3,
+h4,
+h5 {
+  color: #333;
+  font-family: "Lato", sans-serif;
+}
+h4,
+.h4 {
+  line-height: 24px;
+}
+a {
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+label {
+  font-weight: normal;
+  margin-bottom: 5px;
+  color: var(--fb-label);
+}
+code {
+  background: none;
+  padding: 0;
+  border-radius: 2px;
+}
+small {
+  font-size: 11px;
+}
+legend {
+  font-size: 17px;
+  padding-bottom: 3px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e5e5e5;
+  color: #333;
+}
+fieldset {
+  margin-bottom: 10px;
+}
+
+/* ---------------------------------------------------------------- forms */
+.form-control,
+.form-select {
+  border-radius: 3px;
+  padding: 10px;
+  height: auto;
+  box-shadow: none;
+  font-size: 13px;
+  color: #555;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: #999;
+  box-shadow: 3px 3px 0 rgba(12, 12, 12, 0.05);
+}
+.form-control[disabled],
+.form-control[readonly] {
+  cursor: default;
+  background-color: #eee;
+}
+.form-control-lg {
+  font-size: 18px;
+  padding: 12px 10px;
+}
+.form-group {
+  margin-bottom: 15px;
+}
+.control-label {
+  font-weight: normal;
+}
+.input-group-text {
+  background-color: #eee;
+  color: #555;
+  font-size: 13px;
+}
+.input-group .btn {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.input-group-text input[type="checkbox"],
+.input-group-text input[type="radio"] {
+  margin: 0 4px 0 0;
+}
+.invalid-text {
+  color: #a94442;
+  margin-top: 5px;
+  margin-bottom: 10px;
+}
+.has-error .form-control {
+  border-color: #a94442;
+}
+
+/* ---------------------------------------------------------------- buttons */
+.btn {
+  border-radius: 3px;
+  line-height: 21px;
+  padding: 6px 15px;
+  font-size: 13px;
+  transition: all 0.2s ease-out 0s;
+}
+.btn-xs {
+  padding: 2px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.btn-sm {
+  padding: 5px 10px;
+}
+.btn-lg {
+  padding: 12px 20px;
+  font-size: 18px;
+}
+.btn-default {
+  --bs-btn-bg: var(--fb-bg);
+  --bs-btn-color: var(--fb-text);
+  --bs-btn-border-color: #ccc;
+  --bs-btn-hover-bg: #f7f7f7;
+  --bs-btn-hover-color: var(--fb-text);
+  --bs-btn-hover-border-color: #ccc;
+  --bs-btn-active-bg: #f7f7f7;
+  --bs-btn-active-color: #333;
+  --bs-btn-active-border-color: #ccc;
+  --bs-btn-disabled-bg: var(--fb-bg);
+  --bs-btn-disabled-color: var(--fb-text);
+  --bs-btn-disabled-border-color: #ccc;
+}
+.btn-default.active {
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
+  background: #fff;
+}
+.btn-primary {
+  --bs-btn-bg: var(--fb-primary);
+  --bs-btn-border-color: var(--fb-primary-dark);
+  --bs-btn-hover-bg: #3276b1;
+  --bs-btn-hover-border-color: #285e8e;
+  --bs-btn-active-bg: #3276b1;
+  --bs-btn-active-border-color: #285e8e;
+  --bs-btn-disabled-bg: var(--fb-primary);
+  --bs-btn-disabled-border-color: var(--fb-primary-dark);
+}
+.btn-success {
+  --bs-btn-bg: var(--fb-success);
+  --bs-btn-border-color: var(--fb-success-dark);
+  --bs-btn-hover-bg: var(--fb-success-dark);
+  --bs-btn-hover-border-color: #119380;
+  --bs-btn-active-bg: var(--fb-success-dark);
+}
+
+/* ---------------------------------------------------------------- panels (Bootstrap 3 + Bracket) */
+.panel {
+  background: #fcfcfc;
+  border: 0;
+  border-radius: 3px;
+  box-shadow: 0 3px 0 rgba(12, 12, 12, 0.03);
+  margin-bottom: 20px;
+}
+.panel-heading,
+.panel-footer {
+  background: #fff;
+  border-color: #eee;
+}
+.panel-heading {
+  padding: 20px;
+  border-bottom: 1px solid #eee;
+  border-radius: 3px 3px 0 0;
+}
+.panel-heading p {
+  font-size: 13px;
+  margin-top: 10px;
+  margin-bottom: 0;
+  color: #77818e;
+}
+.panel-title {
+  font-size: 18px;
+  color: #111;
+  margin: 0;
+}
+.panel-body {
+  padding: 20px;
+}
+.panel-footer {
+  padding: 20px;
+  border-top: 1px solid #eee;
+  border-radius: 0 0 3px 3px;
+}
+.panel-footer::after {
+  clear: both;
+  display: block;
+  content: "";
+}
+.panel-footer .btn + .btn {
+  margin-left: 5px;
+}
+
+/* object lists (queryList, ipsetList, tupleList): widget-messaging */
+.widget-messaging ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.widget-messaging ul li {
+  border-bottom: 1px solid #eee;
+  padding: 0;
+}
+.widget-messaging .panel-body {
+  padding: 0;
+}
+.widget-messaging .sender {
+  color: #333;
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+.object-list a {
+  display: block;
+  padding: 15px 20px;
+}
+.object-list a,
+.object-list a:link,
+.object-list a:visited,
+.object-list a:active {
+  color: var(--fb-text);
+}
+.object-list a:hover {
+  text-decoration: none;
+}
+.object-list a:hover .sender {
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------- navbar */
+.navbar-main {
+  background-color: #fff;
+  border: 0;
+  padding: 0;
+  min-height: 50px;
+}
+.navbar-main .navbar-brand {
+  padding: 5px;
+  margin-right: 10px;
+}
+.navbar-main .nav-link {
+  font-family: "Lato", sans-serif;
+  font-weight: 700;
+  color: #777;
+  padding: 15px !important;
+  line-height: 20px;
+}
+.navbar-main .nav-link:hover {
+  color: #333;
+  text-decoration: none;
+}
+.navbar-main .nav-item.active > .nav-link {
+  background-color: var(--fb-bg);
+  color: #555;
+}
+.navbar-main .dropdown-menu {
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------- footer, splash, misc */
+.footer {
+  padding: 10px 0;
+  text-align: center;
+}
+.footer h6 {
+  color: #999;
+  font-size: 12px;
+}
+.splash-screen .row {
+  margin-top: 150px;
+}
+.splash-screen .error-container {
+  line-height: 45px;
+  font-size: 16px;
+  padding: 0 15px;
+}
+.equiwidth {
+  min-width: 110px;
+}
+.dashed {
+  border-bottom: 1px dashed var(--fb-primary);
+  text-decoration: none;
+}
+.dashed:hover {
+  text-decoration: none;
+  border-bottom: 1px dashed #2a6496;
+}
+.notice {
+  margin-left: 10px;
+}
+.fields-saved-automatically {
+  margin-bottom: 10px;
+}
+.not-found {
+  text-align: center;
+  padding: 60px 0;
+}
+.not-found h3 {
+  font-size: 60px;
+}
+#preloader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 0;
+  font-size: 32px;
+  color: var(--fb-text);
+}
+.help-popover-icon {
+  margin-left: 5px;
+  cursor: help;
+}
+.help-popover {
+  position: absolute;
+  z-index: 1080;
+  max-width: 276px;
+}
+.help-popover .popover-body {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #333;
+}
+
+/* night mode: the old bookmarklet inverted the page */
+html.night-mode {
+  filter: invert(100%);
+}
+html.night-mode body {
+  background: #1b1815;
+}
+
+/* ---------------------------------------------------------------- results */
+.results .options-form > * {
+  margin-top: 7px;
+  margin-bottom: 7px;
+}
+.results .pager {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.results .pager li {
+  display: inline-block;
+  margin: 0 4px;
+}
+.results .pager li > a {
+  display: inline-block;
+  padding: 5px 14px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  color: var(--fb-text);
+}
+.results .pager li.disabled > a {
+  color: #999;
+  cursor: default;
+  pointer-events: none;
+  background: #fff;
+}
+.results .results-buttons {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+.results .fieldset-toggle {
+  cursor: pointer;
+}
+.results .secondary-controls .interface-toggle-btn-group {
+  display: none !important;
+}
+.results.is-simple .panel-heading {
+  padding: 10px 20px;
+}
+.query-display {
+  display: block;
+  margin: 10px 0;
+  white-space: pre-line;
+  color: #c7254e;
+}
+.results-scroller {
+  overflow: visible;
+}
+.results-table {
+  white-space: nowrap;
+}
+.results-table > tbody > tr.highlighted > td {
+  background-color: #f5f5f5;
+}
+.results-table thead th {
+  cursor: pointer;
+  user-select: none;
+}
+.results-table thead th.sortable-ghost {
+  opacity: 0.4;
+}
+.results-table .cell-toggle {
+  cursor: pointer;
+}
+.display-fields-block .form-check {
+  width: 150px;
+  height: 25px;
+  float: left;
+  margin-top: 0;
+}
+.display-fields-block::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.num-recs {
+  width: auto;
+  display: inline-block;
+  padding: 5px 8px;
+  border: 1px solid #ddd;
+  color: var(--fb-text);
+}
+.extras {
+  margin-bottom: 10px;
+  text-align: center;
+}
+.extras a {
+  margin: 0 5px;
+}
+.rwstats-parameters .direction-input-group .btn-group {
+  width: 100%;
+}
+.rwstats-parameters .direction-input-group .btn {
+  width: 50%;
+}
+.rwstats-parameters .equisize-input-group-addon label {
+  min-width: 80px;
+  text-align: left;
+  margin: 0;
+}
+.fake-input-group .fake-input {
+  height: 42px;
+  flex: 1 1 auto;
+  border: 1px solid #ccc;
+  border-left: 0;
+  border-radius: 0 3px 3px 0;
+}
+.chart-container {
+  position: relative;
+  padding: 10px 20px;
+}
+.dropdown-menu.show {
+  display: block;
+}
+
+/* Tom Select, sized like the theme's inputs (was chosen) */
+.ts-wrapper.form-control,
+.ts-wrapper.form-select {
+  padding: 0 !important;
+  border: 0;
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+.ts-wrapper .ts-control {
+  padding: 9px 10px;
+  min-height: 42px;
+  border-radius: 0 3px 3px 0;
+  font-size: 13px;
+}
+.ts-wrapper.disabled .ts-control {
+  background-color: #eee;
+  opacity: 1;
+}
+.ts-dropdown {
+  font-size: 13px;
+}
+
+/* autocomplete list (was jquery-ui autocomplete) */
+.autocomplete-wrapper {
+  position: relative;
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+.autocomplete-wrapper > .form-control {
+  width: 100%;
+}
+.input-group > .autocomplete-wrapper:not(:first-child) > .form-control {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.input-group > .autocomplete-wrapper:not(:last-child) > .form-control {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.autocomplete-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1050;
+  max-height: 240px;
+  overflow-y: auto;
+  min-width: 220px;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+}
+.autocomplete-menu li {
+  padding: 3px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.autocomplete-menu li.active {
+  background: var(--fb-primary);
+  color: #fff;
+}
+
+/* modal dialogs (Vue-driven, Bootstrap 5 markup) */
+.modal.fb-modal {
+  display: block;
+  background: rgba(0, 0, 0, 0.4);
+}

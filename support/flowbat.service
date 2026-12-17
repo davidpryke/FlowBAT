@@ -1,0 +1,38 @@
+# FlowBAT (Plan B: Fastify + Vue) systemd unit template.
+# install_flowbat_ubuntu.sh fills in the at-sign placeholders (install prefix,
+# service user, node binary, docker.service) and installs it as
+# /etc/systemd/system/flowbat.service.
+[Unit]
+Description=FlowBAT web frontend for SiLK
+Documentation=https://github.com/chrissanders/FlowBAT
+After=network-online.target @AFTER@
+Wants=network-online.target @AFTER@
+# MongoDB in Docker may still be starting: keep retrying instead of giving up.
+# (A [Unit] setting; systemd ignores it under [Service].)
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+Group=@USER@
+WorkingDirectory=@PREFIX@
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/flowbat/flowbat.env
+ExecStart=@NODE@ @PREFIX@/apps/server/dist/index.js
+Restart=on-failure
+RestartSec=5
+# /var/lib/flowbat (downloads, cached .rwf files in local mode)
+StateDirectory=flowbat
+StateDirectoryMode=0750
+# Hardening. rwfilter/rwsetbuild run as this user; /tmp is private to the service.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

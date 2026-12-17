@@ -1,3 +1,24 @@
 node_modules/
 mup.json
 settings.json
+
+# Build output (never commit; build at install time)
+private/bundle
+/build/
+dist/
+*.tsbuildinfo
+coverage/
+apps/web/.vite/
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+flowbat.env
+
+# Logs
+*.log
+
+# Parity reports
+test/parity/report*.json
+test/e2e/test-results/
