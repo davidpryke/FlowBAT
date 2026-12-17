@@ -12,7 +12,9 @@
 //    not re-run rwfilter (golden exec-local-ipsets, exec-ssh-default-identity).
 //  - The set's text file is written (awaited) before scp/rwsetbuild read it.
 //  - A missing IP set / tuple file is an error message instead of a crash.
-//  - The "Error opening file" retry happens at most once.
+//  - The "Error opening file" retry happens at most once. It also covers an IP
+//    set / tuple file whose .rws/.tuple is gone although the database calls it
+//    fresh (migrated database, PrivateTmp, reboot): the sets are rebuilt.
 //  - checkConnection really runs rwfilter (the original's quick query was never
 //    input-stale, so it ran nothing: golden exec-check-connection).
 //  - tempdir(config) is used everywhere (no `undefined/<id>.rwf`).
@@ -75,6 +77,8 @@ export interface ExecResult {
 }
 
 const EMPTY: ExecResult = { result: "", error: "", code: 0 };
+/** rwfilter could not open an IP set (.rws) or tuple file (.tuple). */
+const MISSING_SET_FILE = /Error opening file '[^']*\.(rws|tuple)'/;
 const NOT_FOUND_LABEL: Record<SetCollection, string> = { ipsets: "IP set", tuples: "Tuple file" };
 
 interface InFlight {
@@ -200,12 +204,25 @@ export class ExecutionService {
     return "written";
   }
 
-  /** loadQueryResult: input stage, then the output command, with one "Error opening file" retry. */
+  /**
+   * loadQueryResult: input stage, then the output command, with one "Error opening
+   * file" retry: for the cached .rwf (output stage) or for an IP set / tuple file
+   * that the database calls fresh but whose .rws/.tuple is gone (input stage:
+   * migrated database, PrivateTmp, reboot, temp cleanup).
+   */
   async loadQueryResult(query: QueryDoc, config: ConfigDoc, profile: CommandProfile): Promise<ExecResult> {
     const q = { ...query };
+    let rebuildSets = false;
     for (let retries = 0; ; retries++) {
-      const input = await this.executeQuery(q, config, profile);
-      if (input.error) return input;
+      const input = await this.executeQuery(q, config, profile, { rebuildSets });
+      if (input.error) {
+        if (retries < 1 && MISSING_SET_FILE.test(input.error)) {
+          rebuildSets = true;
+          q.isInputStale = true;
+          continue;
+        }
+        return input;
+      }
       const command = outputCommand(q, config, profile);
       if (command === undefined) return { result: "", error: `Unknown output type "${String(q.output)}"`, code: 255 };
       const out = await this.deps.run(command);
@@ -224,6 +241,7 @@ export class ExecutionService {
     query: QueryDoc,
     config: ConfigDoc,
     profile: CommandProfile,
+    opts: { rebuildSets?: boolean } = {},
   ): Promise<ExecResult> {
     if (!config.isSSH && this.deps.ensureTempdir) {
       try {
@@ -237,13 +255,13 @@ export class ExecutionService {
     for (const field of ["dipSet", "sipSet", "anySet"] as const) {
       const setId = query[field];
       if (!query[`${field}Enabled`] || !setId) continue;
-      if (await this.refreshSet("ipsets", setId, config, errors)) isIpsetStale = true;
+      if (await this.refreshSet("ipsets", setId, config, errors, opts.rebuildSets)) isIpsetStale = true;
     }
     if (errors.length) return { result: "", error: errors.join("\n"), code: 255 };
 
     let isTupleStale = false;
     if (query.tupleFileEnabled && query.tupleFile) {
-      isTupleStale = await this.refreshSet("tuples", query.tupleFile, config, errors);
+      isTupleStale = await this.refreshSet("tuples", query.tupleFile, config, errors, opts.rebuildSets);
     }
     if (errors.length) return { result: "", error: errors.join("\n"), code: 255 };
 
@@ -261,6 +279,7 @@ export class ExecutionService {
     setId: string,
     config: ConfigDoc,
     errors: string[],
+    force = false,
   ): Promise<boolean> {
     const { repo, run, writeFile } = this.deps;
     const set = await repo.getSet(collection, setId);
@@ -268,7 +287,7 @@ export class ExecutionService {
       errors.push(`${NOT_FOUND_LABEL[collection]} ${setId} not found`);
       return false;
     }
-    if (!set.isOutputStale) return false;
+    if (!set.isOutputStale && !force) return false;
     const commands =
       collection === "ipsets" ? ipsetRebuildCommands(config, set._id) : tupleRebuildCommands(config, set._id);
     try {

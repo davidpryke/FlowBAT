@@ -277,4 +277,34 @@ describe("SiLK temp dir", () => {
       execFileSync("rm", ["-rf", missing]);
     }
   });
+
+  it("rebuilds an IP set / tuple file whose file is gone although the database calls it fresh", async () => {
+    const set = (await a.post("/api/ipsets", { name: "Gone", contents: "10.0.2.15\n" })).json();
+    const tuple = (await a.post("/api/tuples", { name: "Gone too", contents: "dPort\n80\n443\n" })).json();
+    const fields = {
+      interface: "builder",
+      startDate: "2011/01/25:18",
+      endDateEnabled: true,
+      endDate: "2011/01/25:19",
+      sensorEnabled: true,
+      sensor: "S0",
+      sipSetEnabled: true,
+      sipSet: set._id,
+      tupleFileEnabled: true,
+      tupleFile: tuple._id,
+      tupleFieldsEnabled: true,
+      tupleFields: "dPort",
+      fields: ["sIP", "dPort"],
+      fieldsOrder: ["sIP", "dPort"],
+    };
+    expect((await runQuery(fields)).error).toBe("");
+    // as after a migration or a reboot (PrivateTmp): the sets are "fresh" but their files are gone
+    for (const f of [`${set._id}.rws`, `${tuple._id}.tuple`]) execFileSync("rm", ["-f", `${SILK_CONFIG.dataTempdir}/${f}`]);
+    expect((await env.app.flowbat.c.ipsets.findOne({ _id: set._id }))?.isOutputStale).toBe(false);
+    const q = await runQuery(fields);
+    expect(q.error).toBe("");
+    expect(q.result.split("\n").length).toBeGreaterThan(1);
+    expect(existsSync(`${SILK_CONFIG.dataTempdir}/${set._id}.rws`)).toBe(true);
+    expect(existsSync(`${SILK_CONFIG.dataTempdir}/${tuple._id}.tuple`)).toBe(true);
+  });
 });
