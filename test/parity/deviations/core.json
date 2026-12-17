@@ -1,0 +1,138 @@
+{
+  "$comment": "Deliberate deviations of @flowbat/core from test/parity/golden.json, for `node test/parity/verify.mjs test/parity/adapters/core.mjs --allow test/parity/deviations/core.json`. Every entry is a security-addendum fix (docs/modernization/PLAN.md, Addendum 2026-12-17; issue numbers refer to test/parity/README.md \"Known quoting issues\"). Generated from a verify report and reviewed by hand; see docs/modernization/PROGRESS-B.md.",
+  "cmd-fixture-dashboard": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "cmd-banned-prefix-bypass": {
+    "inputOptions": "Addendum #3 (issue 5): banned options are matched by SiLK-style unambiguous prefix (--pass= is --pass-destination=, --python-ex= is --python-expr=, --all= is --all-destination=, --xarg= is --xargs=, --print-stat is --print-statistics)",
+    "inputCommand": "Addendum #3 (issue 5): banned options are matched by SiLK-style unambiguous prefix (--pass= is --pass-destination=, --python-ex= is --python-expr=, --all= is --all-destination=, --xarg= is --xargs=, --print-stat is --print-statistics)",
+    "inputCommandPresentation": "Addendum #3 (issue 5): banned options are matched by SiLK-style unambiguous prefix (--pass= is --pass-destination=, --python-ex= is --python-expr=, --all= is --all-destination=, --xarg= is --xargs=, --print-stat is --print-statistics)"
+  },
+  "set-ssh": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "bld-additional-params-filtered": {
+    "inputOptions": "Addendum #3 (issue 5): a banned option written without \"=\" also loses its separate value token (`--python-file /x.py`, `--xargs cat`, `--print-statistics id`)",
+    "inputCommand": "Addendum #3 (issue 5): a banned option written without \"=\" also loses its separate value token (`--python-file /x.py`, `--xargs cat`, `--print-statistics id`)",
+    "inputCommandPresentation": "Addendum #3 (issue 5): a banned option written without \"=\" also loses its separate value token (`--python-file /x.py`, `--xargs cat`, `--print-statistics id`)"
+  },
+  "excl-cmd-site-config": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "file-pcap-ssh": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "ssh-default-identity": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "ssh-min": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "cut-sort-ssh": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "stats-fixture": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "stats-ssh": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "stats-cmd-filtered": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "stats-builder-unfiltered": {
+    "outputCommand": "Addendum #1 (issue 3): rwstats builder options now pass through filterOptions",
+    "outputCommandPresentation": "Addendum #1 (issue 3): rwstats builder options now pass through filterOptions"
+  },
+  "stats-builder-unfiltered-ssh": {
+    "inputCommand": "Addendum #1 (issue 3): rwstats builder options now pass through filterOptions + Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #1 (issue 3): rwstats builder options now pass through filterOptions + Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommandPresentation": "Addendum #1 (issue 3): rwstats builder options now pass through filterOptions"
+  },
+  "count-fixture": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "count-cmd-filtered": {
+    "outputCommand": "Addendum #3 (issue 5): a banned option written without \"=\" also loses its separate value token (`--python-file /x.py`, `--xargs cat`, `--print-statistics id`)",
+    "outputCommandPresentation": "Addendum #3 (issue 5): a banned option written without \"=\" also loses its separate value token (`--python-file /x.py`, `--xargs cat`, `--print-statistics id`)"
+  },
+  "count-ssh-table": {
+    "inputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommand": "Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "quote-newline-cmd": {
+    "inputOptions": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands",
+    "inputCommand": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands",
+    "inputCommandPresentation": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands"
+  },
+  "quote-newline-ssh-exclusion": {
+    "inputExclusions": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands",
+    "inputCommand": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands + Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "inputCommandPresentation": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands",
+    "outputCommand": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands + Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host"
+  },
+  "quote-newline-builder-field": {
+    "inputOptions": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands",
+    "inputCommand": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands",
+    "inputCommandPresentation": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands"
+  },
+  "quote-unsafe-config-ssh": {
+    "inputOptions": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "inputCommand": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save + Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "inputCommandPresentation": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "outputCommand": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save + Addendum #5 (README Known quoting issue 2): the remote command is single-quoted for ssh instead of nested in unescaped double quotes, so $(...)/backticks/\" can no longer expand or break out on the FlowBAT host",
+    "outputCommandPresentation": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save"
+  },
+  "quote-unsafe-config-local": {
+    "inputCommand": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "inputCommandPresentation": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "outputCommand": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "outputCommandPresentation": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save"
+  },
+  "quote-unsafe-config-rwstats": {
+    "inputCommand": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "inputCommandPresentation": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "outputCommand": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "outputCommandPresentation": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save"
+  },
+  "quote-unsafe-config-rwcount": {
+    "inputCommand": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "inputCommandPresentation": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "outputCommand": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save",
+    "outputCommandPresentation": "Addendum #4 (issue 1/2): config values (siteConfigFile, dataRootdir, dataTempdir, identityFile, port, user, host) are shell-quoted where used instead of being interpolated raw or having characters silently stripped; the server also validates them on save"
+  },
+  "quote-unsafe-id": {
+    "inputOptions": "Addendum #6 (issue 6): ids and the paths built from them are shell-quoted (and validated as /^[A-Za-z0-9]{1,64}$/ by the API)",
+    "inputCommand": "Addendum #6 (issue 6): ids and the paths built from them are shell-quoted (and validated as /^[A-Za-z0-9]{1,64}$/ by the API)",
+    "inputCommandPresentation": "Addendum #6 (issue 6): ids and the paths built from them are shell-quoted (and validated as /^[A-Za-z0-9]{1,64}$/ by the API)",
+    "outputCommand": "Addendum #6 (issue 6): ids and the paths built from them are shell-quoted (and validated as /^[A-Za-z0-9]{1,64}$/ by the API)",
+    "outputCommandPresentation": "Addendum #6 (issue 6): ids and the paths built from them are shell-quoted (and validated as /^[A-Za-z0-9]{1,64}$/ by the API)"
+  },
+  "quote-unsafe-profile": {
+    "outputCommand": "Addendum #6 (issue 7): rwcount head --lines is computed from integers (intval(startRecNum) + intval(numRecs) - 1), not string concatenation (\"5\" + 10 - 1 = 509)",
+    "outputCommandPresentation": "Addendum #6 (issue 7): rwcount head --lines is computed from integers (intval(startRecNum) + intval(numRecs) - 1), not string concatenation (\"5\" + 10 - 1 = 509)"
+  },
+  "fo-metachars": {
+    "filterOptions": "Addendum #3: `--a` is a prefix of the banned --all-destination (ambiguous in SiLK anyway), so the whole token is removed instead of only its metacharacters"
+  },
+  "fo-banned-prefix": {
+    "filterOptions": "Addendum #3 (issue 5): banned options are matched by SiLK-style unambiguous prefix (--pass= is --pass-destination=, --python-ex= is --python-expr=, --all= is --all-destination=, --xarg= is --xargs=, --print-stat is --print-statistics)"
+  },
+  "fo-banned-space-value": {
+    "filterOptions": "Addendum #3 (issue 5): a banned option written without \"=\" also loses its separate value token (`--python-file /x.py`, `--xargs cat`, `--print-statistics id`)"
+  },
+  "fo-newlines-tabs": {
+    "filterOptions": "Addendum #2 (issue 4): filterOptions turns newlines and other non-space/tab whitespace into a space, so they cannot separate shell commands"
+  }
+}

@@ -1,0 +1,18 @@
+# Legacy Meteor tree (reference only, removed at the end of Plan B)
+.meteor/
+client/
+server/
+lib/
+common/
+bin/
+public/
+settings/
+private/
+support/
+test/parity/
+docs/
+LICENSE.md
+README.md
+**/dist/
+node_modules/
+package-lock.json

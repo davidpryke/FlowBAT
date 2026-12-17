@@ -1,0 +1,26 @@
+{
+  "name": "@flowbat/web",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "FlowBAT single-page app (Vue 3 + Vite)",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@flowbat/core": "2.0.0-alpha.0",
+    "pinia": "4.1.1",
+    "vue": "3.5.47",
+    "vue-router": "5.7.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.1",
+    "vite": "8.4.4",
+    "vue-tsc": "3.4.3"
+  }
+}

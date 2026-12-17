@@ -1,0 +1,23 @@
+{
+  "name": "@flowbat/server",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "FlowBAT API server (Fastify) and static host for the built SPA",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/index.js",
+    "dev": "tsx watch --conditions=@flowbat/source src/index.ts"
+  },
+  "dependencies": {
+    "@flowbat/core": "2.0.0-alpha.0",
+    "fastify": "5.12.10"
+  },
+  "devDependencies": {
+    "tsx": "4.23.16"
+  }
+}
