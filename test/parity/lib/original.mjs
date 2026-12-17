@@ -19,7 +19,8 @@ const CoffeeScript = require("coffeescript");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const PARITY_DIR = path.resolve(here, "..");
-export const REPO_ROOT = path.resolve(PARITY_DIR, "..", "..");
+// Snapshot of the original FlowBAT 1.5.3 sources the fixtures were generated from.
+export const REPO_ROOT = path.resolve(PARITY_DIR, "original");
 
 // Fixed clock used for every fixture. Chosen so that hour/day/month boundaries
 // are crossed by the "Day"/"Week"/"Month" start-date offsets.

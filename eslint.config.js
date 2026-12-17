@@ -1,6 +1,4 @@
 // ESLint flat config for the FlowBAT TypeScript workspaces.
-// The legacy Meteor tree (client/, server/, lib/, common/, ...) is reference
-// material for the port and is ignored until it is deleted at the end of Plan B.
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier";
@@ -10,14 +8,6 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig([
   globalIgnores([
-    ".meteor/**",
-    "client/**",
-    "server/**",
-    "lib/**",
-    "common/**",
-    "bin/**",
-    "public/**",
-    "settings/**",
     "private/**",
     "support/**",
     "test/parity/**",
