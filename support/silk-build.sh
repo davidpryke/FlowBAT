@@ -35,7 +35,20 @@ DATA_DIR="${SILK_DATA_DIR:-/data}"
 WORK_DIR="${SILK_WORK_DIR:-/var/tmp/flowbat-silk-build}"
 SRC_DIR="${SILK_SRC_DIR:-}"
 LOG_FILE="${SILK_LOG_FILE:-/var/log/flowbat-silk-build.log}"
-JOBS="${JOBS:-$(nproc 2>/dev/null || echo 2)}"
+# default_jobs: nproc, capped so each cc1 (SiLK at -O3 peaks near 500 MB) has
+# memory to spare; small VMs (e.g. 2 GB, 12 vCPU) otherwise hit the OOM killer.
+default_jobs() {
+  local cpus mem_kb by_mem
+  cpus=$(nproc 2>/dev/null || echo 2)
+  mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null || true)
+  if [[ -n "$mem_kb" ]]; then
+    by_mem=$(( mem_kb / (512 * 1024) ))
+    (( by_mem < 1 )) && by_mem=1
+    (( by_mem < cpus )) && cpus=$by_mem
+  fi
+  echo "$cpus"
+}
+JOBS="${JOBS:-$(default_jobs)}"
 
 MODE="analysis"
 INTERFACE=""
